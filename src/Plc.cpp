@@ -33,11 +33,33 @@ Plc::Plc() {
 }
 
 void Plc::setSampleRate(unsigned hz) {
-    assert(hz == 8000 || hz == 16000 || hz == 48000);
+    assert(hz == 8000 || hz == 16000);
+    sampleRate = hz;
+    if (hz == 8000) {
+        _frameLen = 80;
+        pitchPeriodMax = 120; 
+        pitchPeriodMin = 40; 
+        _histBufLen = 390;
+        _pitchBufLen = 390;
+        corrLen = 160;
+        _firstSearchStep = 2;
+    } else {
+        _frameLen = 80 * 2;
+        pitchPeriodMax = 120 * 2; 
+        pitchPeriodMin = 40 * 2; 
+        _histBufLen = 390 * 2;
+        _pitchBufLen = 390 * 2;
+        corrLen = 160 * 2;
+        _firstSearchStep = 4;
+    }
+    _outputLag = (pitchPeriodMax / 4);
+    _blendCoefLen = _frameLen - _outputLag; 
 }
 
 void Plc::goodFrame(const int16_t* inFrame, int16_t* outFrame, 
     unsigned frameLen) {
+
+    assert(frameLen == _frameLen);
 
     // Shift history left
     memmove(_histBuf, _histBuf + _frameLen,  
@@ -74,14 +96,14 @@ void Plc::goodFrame(const int16_t* inFrame, int16_t* outFrame,
         // Build the blend coefficients. Using a Hamming window here,
         // but a triangle could be used if there are efficiency 
         // concerns.
-        const unsigned blendCoefLen = _frameLen - _outputLag; 
-        assert(blendCoefLen == 80 - 30);
-        float blendCoef[50];
+        // NOTE: This is sized large enough for the 16K case
+        const unsigned MAX_BLEND_SIZE = 100;
+        float blendCoef[MAX_BLEND_SIZE];
         for (unsigned j = 0; j < fadeLen; j++) {
             float frac = (float)j / (float)fadeLen;
             // Set the phase so that we go through a half cycle 
             float phi = std::numbers::pi * frac;
-            assert(j < blendCoefLen);
+            assert(j < _blendCoefLen && j < MAX_BLEND_SIZE);
             blendCoef[j] = 0.5f - 0.5f * std::cos(phi);
         }
         
@@ -109,13 +131,11 @@ void Plc::goodFrame(const int16_t* inFrame, int16_t* outFrame,
     else {
         // Populate output with lagged input data
         for (unsigned i = 0; i < _frameLen; i++)
-            outFrame[i] = _histBuf[_histBufLen - _frameLen - 
-                _outputLag + i];
+            outFrame[i] = _histBuf[_histBufLen - _frameLen - _outputLag + i];
     }
 }
 
-void Plc::badFrame(int16_t* outFrame, 
-    unsigned frameLen) {
+void Plc::badFrame(int16_t* outFrame, unsigned frameLen) {
 
     assert(frameLen == _frameLen);
     
@@ -195,7 +215,7 @@ void Plc::_computePitchPeriod() {
     unsigned tapOffsetHigh = pitchPeriodMax;
     float bestCorr = 0;
     unsigned bestOffset = tapOffsetHigh;
-    unsigned step = 2;
+    unsigned step = _firstSearchStep;
 
     // #### TODO: Look into fixed point
 

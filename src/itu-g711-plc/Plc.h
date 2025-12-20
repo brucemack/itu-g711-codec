@@ -48,8 +48,7 @@ public:
      * @param outFrame The output PCM data
      * @param frameLen Depends on the sample rate, but must be 10ms of data
      */
-    void goodFrame(const int16_t* inFrame, int16_t* outFrame, 
-        unsigned frameLen);
+    void goodFrame(const int16_t* inFrame, int16_t* outFrame, unsigned frameLen);
 
     /**
      * Call this each time a 10ms frame is missed. Output will still
@@ -73,10 +72,10 @@ public:
 private:
 
     // These constants are used to pre-allocate the largest possible work 
-    // ares. They have been scaled assuming a maximum sample rate of 48K.
+    // ares. They have been scaled assuming a maximum sample rate of 16K.
     //
     // IMPORTANT: Must be evenly divisible by 4.
-    static const unsigned MAX_PITCH_PERIOD_LEN = 120 * 6;
+    static const unsigned MAX_PITCH_PERIOD_LEN = 120 * 2;
     static const unsigned MAX_HIST_BUF_LEN = MAX_PITCH_PERIOD_LEN * 3.25;
 
     /**
@@ -96,7 +95,7 @@ private:
      */
     int16_t _getSyntheticSample();
 
-    const float sampleRate = 8000;
+    float sampleRate;
     // The number of consecutive missing frames seen
     unsigned _erasureCount = 0;
     // Used for creating the down ramp during synthesis. This
@@ -109,7 +108,7 @@ private:
     // History is 48.75 ms. This is 3.25 maximum pitch periods.
     // (The lowest frequency is 66 Hz, which is 120 samples at 8kHz. 
     // 120 * 3.25=390)
-    static const unsigned _histBufLen = 390;
+    unsigned _histBufLen;
     int16_t _histBuf[MAX_HIST_BUF_LEN];
 
     // This is used during synthesis. Points to the current
@@ -125,22 +124,26 @@ private:
     // on how many erasures have happened so far.
     unsigned _pitchWaveCount = 1;
     // The number of samples in each 10ms block at 8kHz
-    const unsigned _frameLen = 80;
+    unsigned _frameLen;
     // The period of a 66 Hz pitch - the lowest fundamental
     // we will track.
-    static const unsigned pitchPeriodMax = 120; 
+    unsigned pitchPeriodMax; 
     // The period of a 200 Hz pitch - the highest fundamental
     // we will track.
-    const unsigned pitchPeriodMin = 40; 
+    unsigned pitchPeriodMin; 
     // The fixed delay in the system as a result of the lag
     // between input and output.
-    const unsigned _outputLag = (pitchPeriodMax / 4);
+    unsigned _outputLag;
+    // The size of the blend window.
+    unsigned _blendCoefLen;
     // The length of the correlation period used when searching for the pitch
-    const unsigned corrLen = 160;
+    unsigned corrLen;
     const float minPower = 250;
+    // The first search is coarse to save time
+    unsigned _firstSearchStep;
     // The pitch buffer is long enough for three complete cycles
     // at the lowest pitch frequency.
-    static const unsigned _pitchBufLen = 390;
+    unsigned _pitchBufLen;
     int16_t _pitchBuf[MAX_HIST_BUF_LEN];
     // Holds the blend curve that is used to transition between 
     // discontinuous signals. This buffer goes from 0.0->1.0 so

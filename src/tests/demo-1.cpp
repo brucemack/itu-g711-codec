@@ -12,9 +12,10 @@ int main(int,const char**) {
     // Instantiate the PLC. There is state maintained
     // between calls.
     Plc plc;
+    plc.setSampleRate(8000);
 
     float sampleRate = 8000;
-    float f = 85;
+    float f = 90;
     float omega = 2 * 3.14156 * f / sampleRate;
     float phi = 0;
 
@@ -46,7 +47,8 @@ int main(int,const char**) {
             plc.goodFrame(inFrame, outFrame, frameLen);
 
         // For display
-        for (unsigned i = 0; i < frameLen; i++) 
-            cout << inFrame[i] << "\t" << outFrame[i] << endl;
+        //for (unsigned i = 0; i < frameLen; i++) 
+            //cout << inFrame[i] << "\t" << outFrame[i] << endl;
+        //    cout << outFrame[i] << endl;
     }
 }
