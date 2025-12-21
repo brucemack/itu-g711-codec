@@ -3,9 +3,9 @@ This repo contains two implementations described in ITU G.711.
 * A uLaw CODEC
 * A packet loss concealment (PLC) utility
 
-Copyright (C) 2025, Bruce MacKinnon 
+The [Doxygen documentation is located here](https://mackinnon.info/doxygen-itu-g711-codec/html/).
 
-[TOC]
+Copyright (C) 2025, Bruce MacKinnon 
 
 G.711 CODEC Overview
 ====================
