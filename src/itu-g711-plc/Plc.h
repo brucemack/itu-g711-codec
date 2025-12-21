@@ -22,22 +22,27 @@
 namespace kc1fsz {
 
 /**
- * Performs audio packet loss concealment using the ITU G.711 Appendix I
+ * Performs audio packet loss concealment using the [ITU G.711 Appendix I](https://www.itu.int/rec/T-REC-G.711/)
  * method. 
  * 
  * At the present time this implementation assumes 16 bit signed
- * PCM, and 10ms frame size.  Maximum sample rate is 48K.
+ * PCM, and 10ms frame size. Only 8k and 16k sample rates are supported.
  */
 class Plc {
 public:
 
-    Plc();
-
     /**
      * Changes the sample rate and causes a reset.
-     * @param Audio sample rate in Hertz
+     * @param hz Audio sample rate in Hertz.
      */
     void setSampleRate(unsigned hz);
+
+    /**
+     * Returns to the initial state. It's important to call this when changing
+     * the context of the PLC (ex: moving to a new call) since there is a bit
+     * of state for each frame left behind.
+     */
+    void reset();
 
     /**
      * Call this each time a good 10m frame of audio is received.
@@ -46,7 +51,7 @@ public:
      * 
      * @param inFrame The input PCM data
      * @param outFrame The output PCM data
-     * @param frameLen Depends on the sample rate, but must be 10ms of data
+     * @param frameLen Depends on the sample rate, but must be exactly 10ms of data
      */
     void goodFrame(const int16_t* inFrame, int16_t* outFrame, unsigned frameLen);
 
@@ -54,20 +59,15 @@ public:
      * Call this each time a 10ms frame is missed. Output will still
      * be provided using the relevant PLC algorithm.
      * 
-     * @param frameLen Depends on the sample rate, but must be 10ms of data
+     * @param frameLen Depends on the sample rate, but must be exactly 10ms of data
      */
     void badFrame(int16_t* outFrame, unsigned frameLen);
 
     /**
-     * Diagnostic, returns current pitch wavelength as estimated
-     * at the start of the last erasure.
+     * @returns The current pitch wavelength in samples as estimated at the 
+     * start of the last erasure.
      */
     unsigned getPitchWavelength() const;
-
-    /**
-     * Returns to the initial state.
-     */
-    void reset();
 
 private:
 

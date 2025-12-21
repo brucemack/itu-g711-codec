@@ -3,6 +3,10 @@ This repo contains two implementations described in ITU G.711.
 * A uLaw CODEC
 * A packet loss concealment (PLC) utility
 
+Copyright (C) 2025, Bruce MacKinnon 
+
+[TOC]
+
 G.711 CODEC Overview
 ====================
 
@@ -71,7 +75,7 @@ math in this code.
 the introduction gives a lot of good background on how these systems
 work.
 
-## Example Code
+## PLC Example Code
 
 ```c++
 #include <iostream>
@@ -127,5 +131,7 @@ int main(int,const char**) {
     }
 }
 ```
+# Building/Installation Notes
 
-
+There is no build process provided. The assumption is that this source repo will
+be added as a submodule to a larger.
